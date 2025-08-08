@@ -13,56 +13,58 @@ class ImagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: GridView.builder(
-        padding: const EdgeInsets.all(8),
-        itemCount: imageurl.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-        ),
-        itemBuilder: (context, index) {
-          return InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => FullImageScreen(
-                    imageUrl: imageurl[index],
-                    isSvg: isSvg(imageurl[index]),
+      body: SafeArea(
+        child: GridView.builder(
+          padding: const EdgeInsets.all(8),
+          itemCount: imageurl.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+          ),
+          itemBuilder: (context, index) {
+            return InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => FullImageScreen(
+                      imageUrl: imageurl[index],
+                      isSvg: isSvg(imageurl[index]),
+                    ),
                   ),
+                );
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.blueAccent, width: 3),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              );
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.blueAccent, width: 3),
-                borderRadius: BorderRadius.circular(12),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: isSvg(imageurl[index])
+                      ? SvgPicture.network(
+                          imageurl[index],
+                          placeholderBuilder: (context) =>
+                              const Center(child: CircularProgressIndicator()),
+                        )
+                      : Image.network(
+                          imageurl[index],
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return const Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.error, color: Colors.red),
+                        ),
+                ),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: isSvg(imageurl[index])
-                    ? SvgPicture.network(
-                        imageurl[index],
-                        placeholderBuilder: (context) =>
-                            const Center(child: CircularProgressIndicator()),
-                      )
-                    : Image.network(
-                        imageurl[index],
-                        fit: BoxFit.cover,
-                        loadingBuilder: (context, child, loadingProgress) {
-                          if (loadingProgress == null) return child;
-                          return const Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        },
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.error, color: Colors.red),
-                      ),
-              ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
